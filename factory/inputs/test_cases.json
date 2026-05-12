@@ -7,7 +7,7 @@
       "name": "records_disagree_subject_mismatch",
       "procedure": "Decide",
       "decls": [
-        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => Standard)",
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => HDC_Eligibility.Standard)",
         "HMP_R   : HMPPS_Record     := (Subject => 99999, Sentence_Start => 45_000, Recall_Active => False)",
         "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => True)",
         "Citi_R  : Citizen_Record   := (Subject => 12345)",
@@ -26,7 +26,7 @@
       "name": "sentence_too_short",
       "procedure": "Decide",
       "decls": [
-        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 60, Offence => Standard)",
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 60, Offence => HDC_Eligibility.Standard)",
         "HMP_R   : HMPPS_Record     := (Subject => 12345, Sentence_Start => 45_000, Recall_Active => False)",
         "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => True)",
         "Citi_R  : Citizen_Record   := (Subject => 12345)",
@@ -45,7 +45,7 @@
       "name": "excluded_offence_sex",
       "procedure": "Decide",
       "decls": [
-        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => Sexual_Offence)",
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => HDC_Eligibility.Sexual_Offence)",
         "HMP_R   : HMPPS_Record     := (Subject => 12345, Sentence_Start => 45_000, Recall_Active => False)",
         "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => True)",
         "Citi_R  : Citizen_Record   := (Subject => 12345)",
@@ -64,7 +64,7 @@
       "name": "recall_active",
       "procedure": "Decide",
       "decls": [
-        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => Standard)",
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => HDC_Eligibility.Standard)",
         "HMP_R   : HMPPS_Record     := (Subject => 12345, Sentence_Start => 45_000, Recall_Active => True)",
         "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => True)",
         "Citi_R  : Citizen_Record   := (Subject => 12345)",
@@ -83,7 +83,7 @@
       "name": "pre_hdc_window",
       "procedure": "Decide",
       "decls": [
-        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => Standard)",
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => HDC_Eligibility.Standard)",
         "HMP_R   : HMPPS_Record     := (Subject => 12345, Sentence_Start => 45_000, Recall_Active => False)",
         "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => True)",
         "Citi_R  : Citizen_Record   := (Subject => 12345)",
@@ -102,7 +102,7 @@
       "name": "probation_conditions_failed",
       "procedure": "Decide",
       "decls": [
-        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => Standard)",
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => HDC_Eligibility.Standard)",
         "HMP_R   : HMPPS_Record     := (Subject => 12345, Sentence_Start => 45_000, Recall_Active => False)",
         "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => False)",
         "Citi_R  : Citizen_Record   := (Subject => 12345)",
@@ -121,7 +121,7 @@
       "name": "eligible_for_hdc",
       "procedure": "Decide",
       "decls": [
-        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => Standard)",
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => HDC_Eligibility.Standard)",
         "HMP_R   : HMPPS_Record     := (Subject => 12345, Sentence_Start => 45_000, Recall_Active => False)",
         "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => True)",
         "Citi_R  : Citizen_Record   := (Subject => 12345)",
