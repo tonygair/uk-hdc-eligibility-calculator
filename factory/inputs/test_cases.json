@@ -1,0 +1,140 @@
+{
+  "package": "HDC_Eligibility",
+  "with_clauses": ["HDC_Eligibility"],
+  "use_clauses": ["HDC_Eligibility"],
+  "cases": [
+    {
+      "name": "records_disagree_subject_mismatch",
+      "procedure": "Decide",
+      "decls": [
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => Standard)",
+        "HMP_R   : HMPPS_Record     := (Subject => 99999, Sentence_Start => 45_000, Recall_Active => False)",
+        "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => True)",
+        "Citi_R  : Citizen_Record   := (Subject => 12345)",
+        "Ctx     : Query_Context    := (As_Of_Date => 45_500)",
+        "Days    : Days_Counter",
+        "Rsn     : Decision_Reason"
+      ],
+      "call": "Decide (MoJ_R, HMP_R, Prob_R, Citi_R, Ctx, Days, Rsn)",
+      "checks": [
+        "Rsn = Records_Disagree",
+        "Days = 0"
+      ],
+      "comment": "MoJ says subject 12345, HMPPS says 99999 — sources disagree → no eligibility"
+    },
+    {
+      "name": "sentence_too_short",
+      "procedure": "Decide",
+      "decls": [
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 60, Offence => Standard)",
+        "HMP_R   : HMPPS_Record     := (Subject => 12345, Sentence_Start => 45_000, Recall_Active => False)",
+        "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => True)",
+        "Citi_R  : Citizen_Record   := (Subject => 12345)",
+        "Ctx     : Query_Context    := (As_Of_Date => 45_500)",
+        "Days    : Days_Counter",
+        "Rsn     : Decision_Reason"
+      ],
+      "call": "Decide (MoJ_R, HMP_R, Prob_R, Citi_R, Ctx, Days, Rsn)",
+      "checks": [
+        "Rsn = Sentence_Out_Of_HDC_Range",
+        "Days = 0"
+      ],
+      "comment": "60-day sentence is below the 84-day (12 weeks) HDC minimum → not eligible"
+    },
+    {
+      "name": "excluded_offence_sex",
+      "procedure": "Decide",
+      "decls": [
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => Sexual_Offence)",
+        "HMP_R   : HMPPS_Record     := (Subject => 12345, Sentence_Start => 45_000, Recall_Active => False)",
+        "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => True)",
+        "Citi_R  : Citizen_Record   := (Subject => 12345)",
+        "Ctx     : Query_Context    := (As_Of_Date => 45_500)",
+        "Days    : Days_Counter",
+        "Rsn     : Decision_Reason"
+      ],
+      "call": "Decide (MoJ_R, HMP_R, Prob_R, Citi_R, Ctx, Days, Rsn)",
+      "checks": [
+        "Rsn = Excluded_Offence",
+        "Days = 0"
+      ],
+      "comment": "Sexual_Offence is a statutorily-excluded HDC category → not eligible regardless of other conditions"
+    },
+    {
+      "name": "recall_active",
+      "procedure": "Decide",
+      "decls": [
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => Standard)",
+        "HMP_R   : HMPPS_Record     := (Subject => 12345, Sentence_Start => 45_000, Recall_Active => True)",
+        "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => True)",
+        "Citi_R  : Citizen_Record   := (Subject => 12345)",
+        "Ctx     : Query_Context    := (As_Of_Date => 45_500)",
+        "Days    : Days_Counter",
+        "Rsn     : Decision_Reason"
+      ],
+      "call": "Decide (MoJ_R, HMP_R, Prob_R, Citi_R, Ctx, Days, Rsn)",
+      "checks": [
+        "Rsn = Recall_Active",
+        "Days = 0"
+      ],
+      "comment": "HMPPS reports recall is active — recalled prisoners are not HDC-eligible"
+    },
+    {
+      "name": "pre_hdc_window",
+      "procedure": "Decide",
+      "decls": [
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => Standard)",
+        "HMP_R   : HMPPS_Record     := (Subject => 12345, Sentence_Start => 45_000, Recall_Active => False)",
+        "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => True)",
+        "Citi_R  : Citizen_Record   := (Subject => 12345)",
+        "Ctx     : Query_Context    := (As_Of_Date => 45_100)",
+        "Days    : Days_Counter",
+        "Rsn     : Decision_Reason"
+      ],
+      "call": "Decide (MoJ_R, HMP_R, Prob_R, Citi_R, Ctx, Days, Rsn)",
+      "checks": [
+        "Rsn = Pre_HDC_Window",
+        "Days = 0"
+      ],
+      "comment": "Sentence start day 45_000, length 730 days → CRD = 45_365. HDC window opens day 45_365 - 135 = 45_230. As_Of = 45_100 is before that → too early"
+    },
+    {
+      "name": "probation_conditions_failed",
+      "procedure": "Decide",
+      "decls": [
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => Standard)",
+        "HMP_R   : HMPPS_Record     := (Subject => 12345, Sentence_Start => 45_000, Recall_Active => False)",
+        "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => False)",
+        "Citi_R  : Citizen_Record   := (Subject => 12345)",
+        "Ctx     : Query_Context    := (As_Of_Date => 45_300)",
+        "Days    : Days_Counter",
+        "Rsn     : Decision_Reason"
+      ],
+      "call": "Decide (MoJ_R, HMP_R, Prob_R, Citi_R, Ctx, Days, Rsn)",
+      "checks": [
+        "Rsn = Probation_Conditions_Not_Met",
+        "Days = 0"
+      ],
+      "comment": "Records agree, sentence in range, standard offence, no recall, within HDC window — but probation conditions not met (no approved address, or risk-failed)"
+    },
+    {
+      "name": "eligible_for_hdc",
+      "procedure": "Decide",
+      "decls": [
+        "MoJ_R   : MoJ_Record       := (Subject => 12345, Sentence_Start => 45_000, Sentence_Length_Days => 730, Offence => Standard)",
+        "HMP_R   : HMPPS_Record     := (Subject => 12345, Sentence_Start => 45_000, Recall_Active => False)",
+        "Prob_R  : Probation_Record := (Subject => 12345, Conditions_Met => True)",
+        "Citi_R  : Citizen_Record   := (Subject => 12345)",
+        "Ctx     : Query_Context    := (As_Of_Date => 45_300)",
+        "Days    : Days_Counter",
+        "Rsn     : Decision_Reason"
+      ],
+      "call": "Decide (MoJ_R, HMP_R, Prob_R, Citi_R, Ctx, Days, Rsn)",
+      "checks": [
+        "Rsn = Eligible_For_HDC",
+        "Days = 0"
+      ],
+      "comment": "All conditions met: records agree, 730-day sentence (well within 84-1459 range), standard offence, no recall, day 45_300 is past HDC window open (45_230), probation conditions met → eligible"
+    }
+  ]
+}

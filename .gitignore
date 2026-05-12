@@ -1,0 +1,6 @@
+obj-hdc-eligibility/
+obj-*/
+*.o
+*.ali
+*.exe
+.DS_Store

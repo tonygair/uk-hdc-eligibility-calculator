@@ -1,0 +1,50 @@
+{
+  "project_name": "HDC_Eligibility",
+  "project_summary": "UK Home Detention Curfew (HDC) eligibility calculator in formally-verified SPARK 2014. Models the post-CJA-2003 form of HDC eligibility (Criminal Justice Act 1991 sections 246-251) — determinate-sentence prisoners aged 18+ with sentences in the 12 weeks to under 4 years band, where today is within 135 days of the Conditional Release Date, no excluded offence class, no active recall, probation conditions met. Four data sources (MoJ Court / HMPPS Prison / Probation / Citizen) with distinct typed Subject_Id per source; explicit cross-source reconciliation; seven-case Decide procedure with case-by-case postcondition. Chapter 3 of The Dark Factory's civic software series.",
+  "components": [
+    {"name": "HDC_Eligibility", "purpose": "Decide HDC eligibility from MoJ Court / HMPPS Prison / Probation / Citizen records and the as-of date"}
+  ],
+  "functional_requirements": [
+    "FR-1: Four distinct typed Subject_Id types (MoJ_Subject_Id, HMPPS_Subject_Id, Probation_Subject_Id, Citizen_Subject_Id) — each `new Natural`. Compiler must refuse to silently confuse them.",
+    "FR-2: Day_Number type is `range 0 .. 100_000` (days from 1901-01-01). Sentence_Start_Day subtype is Day_Number range 36_525 .. 65_000 (1 January 2000 through approximately 2078) — covers any plausible current HDC consideration.",
+    "FR-3: Records_Agree is an expression function returning Boolean. It checks that all four sources agree on subject identity (Natural-cast equality across MoJ / HMPPS / Probation / Citizen Subject_Ids) and on sentence_start_day (across MoJ / HMPPS).",
+    "FR-4: Offence_Class is an enum: Standard, Sexual_Offence, Extended_Violence, Life_Mandatory. The latter three are the excluded categories under HDC statutory exclusion. The Standard category is HDC-eligible by offence-class.",
+    "FR-5: Sentence_Days subtype is `Integer range 0 .. 2_920` (0 to 8 years), reflecting the HDC consideration window. HDC eligibility requires sentence in 84 .. 1_459 inclusive (12 weeks to under 4 years).",
+    "FR-6: Conditional Release Date (CRD) for a determinate sentence is Sentence_Start_Day + Sentence_Days / 2 (the standard half-way point). Computed as a function with postcondition.",
+    "FR-7: HDC_Window_Days is a named constant := 135 (4.5 months). A claimant is in the HDC window when As_Of_Date >= CRD - HDC_Window_Days.",
+    "FR-8: Decision_Reason is an enum with exactly seven values in order: Records_Disagree, Sentence_Out_Of_HDC_Range, Excluded_Offence, Recall_Active, Pre_HDC_Window, Probation_Conditions_Not_Met, Eligible_For_HDC.",
+    "FR-9: Decide procedure: in MoJ_Record, in HMPPS_Record, in Probation_Record, in Citizen_Record, in Query_Context, out Days_Until_HDC, out Decision_Reason. Postcondition enumerates all SEVEN cases, mutually exclusive. Days_Until_HDC = 0 for all non-eligible cases; for Eligible_For_HDC, Days_Until_HDC = max(0, CRD - HDC_Window_Days - As_Of_Date) (zero if already past the window-open date, otherwise days until window opens).",
+    "FR-10: No release is issued (Days_Until_HDC = 0 and Reason != Eligible_For_HDC) when any source disagrees, sentence is out of range, offence is excluded, recall is active, the HDC window has not opened, or probation conditions are not met."
+  ],
+  "acceptance_criteria": [
+    "Body compiles cleanly under gprbuild -gnatc",
+    "All Decide postcondition obligations discharged by gnatprove --level=2 --mode=all",
+    "No integer overflow in any arithmetic on the bounded types",
+    "No body re-declares the Records_Agree expression function or Conditional_Release_Day function — body provides only the IMPLEMENTATION, not the declaration"
+  ],
+  "constraints": [
+    "SPARK_Mode => On on BOTH package spec AND package body",
+    "Integer arithmetic only — no floating point",
+    "All durations in days; no use of Ada.Calendar inside the proven core",
+    "No `with Interfaces;` needed (pure integer arithmetic, no bit ops)"
+  ],
+  "non_functional_requirements": ["Identifiers from the spec are copied character-for-character into the body — no renaming, abbreviation, or pluralisation"],
+  "quality_gates": {
+    "acceptance_criteria_behavioral": true
+  },
+  "stakeholders": ["The Dark Factory Ltd"],
+  "target_users": ["UK Ministry of Justice — MoJ Digital procurement-reform demonstrator, same procurement scope as the HMPPS sentence-release calculator"],
+  "tech_stack": ["Ada 2012", "SPARK 2014"],
+  "out_of_scope": [
+    "Pre-CJA-2003 release rules",
+    "Extended sentence calculation (we exclude these via Offence_Class)",
+    "Life sentences (we exclude these via Offence_Class)",
+    "Sentence aggregation across multiple custodial sentences (we treat one sentence per case)",
+    "Foreign national / deportation status (treated as a probation-conditions failure)",
+    "Time spent on remand (treated as separately accounted for upstream of this calculator)",
+    "Re-offending / breach predictions (only the static eligibility test, not the dynamic risk model)"
+  ],
+  "milestones": [],
+  "timeline": "Chapter 3 of civic software series",
+  "budget": "free under Apache-2.0"
+}
