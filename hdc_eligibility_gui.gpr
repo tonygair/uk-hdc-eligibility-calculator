@@ -1,0 +1,23 @@
+--  hdc_eligibility_gui.gpr
+--  ============================================================================
+--  Gnoga front-end project file for Chapter 3 (HDC Eligibility).
+--
+--  Expects a built Gnoga 2.2 source tree at ../gnoga/ (the same one Chapter 1
+--  and Chapter 2 use). Building this project produces a single self-contained
+--  binary at exe/hdc_eligibility_gui that statically links the SPARK-verified
+--  HDC_Eligibility package into the Gnoga runtime.
+--  ============================================================================
+
+with "gnoga/src/gnoga.gpr";
+with "gnoga/settings.gpr";
+
+project HDC_Eligibility_Gui is
+   for Source_Dirs use ("src/", "gui/");
+   for Object_Dir  use "obj/";
+   for Exec_Dir    use "exe/";
+   for Main use ("hdc_eligibility_gui.adb");
+   for Create_Missing_Dirs use "True";
+   package Compiler renames Settings.Compiler;
+   package Binder   renames Settings.Binder;
+   package Linker   renames Settings.Linker;
+end HDC_Eligibility_Gui;
